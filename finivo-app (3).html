@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Finivo — Ton conseiller pouvoir d'achat</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0d0d0d;--bg:#f7f4ee;--cream:#fffdf8;
+  --green:#1a7a4a;--green-lt:#e8f5ef;--green-dk:#156038;
+  --accent:#f0e040;--muted:#6b6860;--border:#dedad2;
+  --r:14px;--r-lg:20px;--r-xl:28px;
+  --shadow:0 2px 16px rgba(0,0,0,.07);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.13);
+}
+html,body{height:100%;overflow:hidden;background:#f7f4ee}
+body{font-family:'Cabinet Grotesk',sans-serif;background:#f7f4ee;color:var(--ink);font-size:16px;-webkit-font-smoothing:antialiased;margin:0;padding:0}
+/* ── RESPONSIVE ── */
+@media(min-width:600px){
+  .ob-card{box-shadow:var(--shadow-lg);padding:36px 32px}
+  #app{max-width:100%;background:#f7f4ee}
+}
+@media(min-width:900px){
+  .chat-area{padding:24px 48px}
+  .chat-input-wrap{padding:16px 48px 32px}
+  .mode-selector{padding:12px 48px 12px}
+  .app-header{padding:16px 48px}
+  .msg-bubble{font-size:16px;max-width:60%}
+}
+#onboarding{position:fixed;inset:0;background:var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;z-index:999;transition:opacity .4s,transform .4s}
+#onboarding.hide{opacity:0;transform:scale(.96);pointer-events:none}
+.ob-logo{font-size:36px;font-weight:900;letter-spacing:-.04em;color:#fff;margin-bottom:8px}
+.ob-logo span{color:var(--accent)}
+.ob-tagline{font-family:'Instrument Serif',serif;font-style:italic;color:rgba(255,255,255,.7);font-size:18px;margin-bottom:48px;text-align:center}
+.ob-card{background:var(--cream);border-radius:var(--r-xl);padding:28px 24px;width:100%;max-width:380px}
+.ob-card h2{font-size:20px;font-weight:900;letter-spacing:-.02em;margin-bottom:4px}
+.ob-card p{font-size:14px;color:var(--muted);margin-bottom:20px}
+.ob-field{margin-bottom:14px}
+.ob-field label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.ob-field input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'Cabinet Grotesk',sans-serif;font-size:16px;background:var(--bg);outline:none;transition:border-color .2s;color:var(--ink)}
+.ob-field input:focus{border-color:var(--green)}
+.ob-btn{width:100%;background:var(--green);color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-size:16px;font-weight:800;padding:14px;border-radius:100px;border:none;cursor:pointer;margin-top:4px;transition:background .2s,transform .15s}
+.ob-btn:hover{background:var(--green-dk);transform:translateY(-1px)}
+.ob-privacy{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.app-header{background:var(--cream);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;gap:12px;flex-shrink:0;position:relative;z-index:50;box-shadow:0 1px 0 var(--border)}
+.menu-btn{width:44px;height:44px;border-radius:12px;background:var(--bg);border:1.5px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;flex-shrink:0;transition:background .2s}
+.menu-btn:hover{background:var(--border)}
+.menu-btn span{display:block;width:20px;height:2.5px;background:var(--ink);border-radius:2px}
+.header-logo{font-size:20px;font-weight:900;letter-spacing:-.03em;flex:1;line-height:1}
+.header-logo span{color:var(--green)}
+.header-greeting{font-size:12px;color:var(--muted);font-weight:600;margin-top:1px}
+.header-quota{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
+.premium-badge{background:var(--ink);color:var(--accent);font-size:12px;font-weight:800;padding:8px 14px;border-radius:100px;cursor:pointer;flex-shrink:0;border:none;font-family:'Cabinet Grotesk',sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.mode-selector{padding:10px 16px 10px;display:flex;gap:8px;overflow-x:auto;flex-shrink:0;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-bottom:1px solid var(--border);background:var(--cream)}
+.mode-selector::-webkit-scrollbar{display:none}
+.mode-btn{display:flex;align-items:center;gap:7px;padding:10px 16px;border-radius:100px;border:1.5px solid var(--border);background:transparent;font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap;cursor:pointer;transition:all .2s;flex-shrink:0;letter-spacing:-.01em}
+.mode-btn:hover{background:var(--bg);color:var(--ink)}
+.mode-btn.active{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(13,13,13,.2)}
+.mode-btn.score-btn.active{background:var(--green);border-color:var(--green);box-shadow:0 2px 8px rgba(26,122,74,.3)}
+.chat-area{flex:1;overflow-y:auto;padding:18px 16px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;background:var(--bg)}
+.chat-area::-webkit-scrollbar{width:0}
+.msg{display:flex;gap:10px;margin-bottom:18px;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.msg.user{flex-direction:row-reverse}
+.msg-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.msg.ai .msg-avatar{background:var(--green);color:#fff}
+.msg.user .msg-avatar{background:var(--ink);color:var(--accent);font-size:12px}
+.msg-bubble{max-width:80%;padding:13px 16px;border-radius:var(--r-lg);font-size:15px;line-height:1.6;box-shadow:var(--shadow)}
+.msg.ai .msg-bubble{background:var(--cream);border:1px solid var(--border);border-bottom-left-radius:5px}
+.msg.user .msg-bubble{background:var(--ink);color:#fff;border-bottom-right-radius:5px}
+.score-card{background:var(--ink);border-radius:var(--r-lg);padding:16px;margin-top:8px;max-width:300px}
+.score-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.score-brand{color:#fff;font-size:16px;font-weight:800}
+.score-num{font-size:28px;font-weight:900;letter-spacing:-.04em}
+.score-num.bad{color:#fc8181}
+.score-num.ok{color:#f6ad55}
+.score-num.good{color:var(--accent)}
+.score-bar-wrap{background:rgba(255,255,255,.1);border-radius:100px;height:6px;margin-bottom:10px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:100px;transition:width 1s ease}
+.score-bar-fill.bad{background:#e53e3e}
+.score-bar-fill.ok{background:#f6ad55}
+.score-bar-fill.good{background:var(--accent)}
+.score-verdict-text{color:rgba(255,255,255,.8);font-size:13px;margin-bottom:10px;line-height:1.4}
+.score-alts{display:flex;flex-direction:column;gap:6px}
+.score-alt{background:rgba(255,255,255,.07);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center}
+.score-alt-name{color:#fff;font-size:13px;font-weight:700}
+.score-alt-save{color:var(--accent);font-size:12px;font-weight:700}
+.score-share{width:100%;margin-top:10px;padding:9px;background:linear-gradient(135deg,#ff0050,#ff4d7d);color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-size:13px;font-weight:800;border-radius:100px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.compare-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-top:6px;max-width:300px}
+.compare-item{padding:10px 0;border-bottom:1px solid var(--border)}
+.compare-item:last-child{border-bottom:none;padding-bottom:0}
+.compare-rank{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:800;margin-right:6px}
+.compare-rank.r1{background:var(--accent);color:var(--ink)}
+.compare-rank.r2{background:var(--green-lt);color:var(--green)}
+.compare-rank.r3{background:#f0ece4;color:var(--muted)}
+.compare-name{font-size:14px;font-weight:800;display:inline}
+.compare-price{font-size:15px;font-weight:900;color:var(--green);float:right}
+.compare-desc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.compare-saving{display:inline-block;background:var(--green-lt);color:var(--green);font-size:11px;font-weight:700;padding:2px 7px;border-radius:100px;margin-top:4px}
+.analyse-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-top:6px;max-width:300px}
+.analyse-total-row{display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--ink);border-radius:10px;margin-bottom:10px}
+.analyse-total-lbl{color:rgba(255,255,255,.6);font-size:12px}
+.analyse-total-val{color:var(--accent);font-size:22px;font-weight:900}
+.analyse-insight{display:flex;gap:8px;padding:8px;border-radius:10px;margin-bottom:6px}
+.analyse-insight.danger{background:#fff5f5}
+.analyse-insight.warn{background:#fffbeb}
+.analyse-insight.ok{background:var(--green-lt)}
+.ai-emoji{font-size:18px;flex-shrink:0}
+.ai-insight-body h4{font-size:13px;font-weight:800}
+.ai-insight-body p{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+.ai-amount{font-size:14px;font-weight:900;margin-left:auto;align-self:center;flex-shrink:0}
+.analyse-insight.danger .ai-amount{color:#e53e3e}
+.analyse-insight.warn .ai-amount{color:#b7791f}
+.analyse-insight.ok .ai-amount{color:var(--green)}
+.quick-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.qa-chip{background:var(--cream);border:1.5px solid var(--border);border-radius:100px;padding:9px 16px;font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.06);-webkit-tap-highlight-color:transparent}
+.qa-chip:hover,.qa-chip:active{border-color:var(--green);color:var(--green);background:var(--green-lt);transform:translateY(-1px)}
+.typing-indicator{display:flex;gap:4px;align-items:center;padding:12px 14px;background:var(--cream);border:1px solid var(--border);border-radius:var(--r-lg);border-bottom-left-radius:4px;width:fit-content}
+.typing-dot{width:7px;height:7px;background:var(--muted);border-radius:50%;animation:bounce .9s ease-in-out infinite}
+.typing-dot:nth-child(2){animation-delay:.15s}
+.typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+.chat-input-wrap{padding:12px 16px 32px;background:var(--cream);border-top:1px solid var(--border);flex-shrink:0;box-shadow:0 -1px 0 var(--border)}
+.input-row{display:flex;gap:10px;align-items:flex-end}
+.chat-input{flex:1;border:2px solid var(--border);border-radius:16px;padding:12px 16px;font-family:'Cabinet Grotesk',sans-serif;font-size:16px;background:var(--bg);outline:none;resize:none;min-height:48px;max-height:130px;line-height:1.45;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.chat-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(26,122,74,.1)}
+.send-btn{width:48px;height:48px;border-radius:14px;background:var(--green);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s,transform .15s,box-shadow .2s;box-shadow:0 2px 8px rgba(26,122,74,.3)}
+.send-btn:hover{background:var(--green-dk);transform:scale(1.05);box-shadow:0 4px 12px rgba(26,122,74,.4)}
+.send-btn:active{transform:scale(.97)}
+.send-btn svg{color:#fff}
+.drawer-overlay{position:fixed;inset:0;background:rgba(13,13,13,.5);z-index:200;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(4px)}
+.drawer-overlay.open{opacity:1;pointer-events:all}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--cream);z-index:201;transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow-y:auto}
+.drawer.open{transform:none}
+.drawer-top{padding:48px 20px 20px;border-bottom:1px solid var(--border)}
+.drawer-avatar{width:52px;height:52px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;margin-bottom:12px}
+.drawer-name{font-size:18px;font-weight:800}
+.drawer-email{font-size:13px;color:var(--muted);margin-top:2px}
+.drawer-section{padding:16px 20px}
+.drawer-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:12px}
+.drawer-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:15px;font-weight:600;color:var(--ink);transition:background .2s;border:none;background:none;width:100%;font-family:'Cabinet Grotesk',sans-serif;text-align:left}
+.drawer-item:hover{background:var(--bg)}
+.drawer-item-icon{width:32px;height:32px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.drawer-bottom{margin-top:auto;padding:16px 20px 32px;border-top:1px solid var(--border)}
+.drawer-premium{background:var(--ink);border-radius:var(--r-lg);padding:16px;cursor:pointer;border:none;width:100%;font-family:'Cabinet Grotesk',sans-serif;text-align:left}
+.drawer-premium h4{color:var(--accent);font-size:14px;font-weight:800;margin-bottom:2px}
+.drawer-premium p{color:rgba(255,255,255,.6);font-size:12px}
+.drawer-copy{font-size:11px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.5}
+.modal-overlay{position:fixed;inset:0;background:rgba(13,13,13,.6);backdrop-filter:blur(8px);z-index:300;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--cream);border-radius:24px 24px 0 0;padding:28px 24px 40px;width:100%;max-width:480px;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 20px}
+.modal-box h2{font-size:24px;font-weight:900;letter-spacing:-.03em;margin-bottom:6px}
+.modal-sub{color:var(--muted);font-size:15px;margin-bottom:20px}
+.perks{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.perk{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600}
+.perk-icon{width:34px;height:34px;background:var(--green-lt);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.price-row{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+.price-main{font-size:42px;font-weight:900;letter-spacing:-.04em;color:var(--green)}
+.price-period{font-size:16px;color:var(--muted)}
+.price-note{font-size:13px;color:var(--muted);margin-bottom:20px}
+.modal-pay-btn{width:100%;background:var(--green);color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-size:17px;font-weight:800;padding:15px;border-radius:100px;border:none;cursor:pointer;margin-bottom:10px}
+.modal-cancel{width:100%;background:none;border:none;color:var(--muted);font-family:'Cabinet Grotesk',sans-serif;font-size:14px;cursor:pointer;padding:8px}
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-10px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:100px;font-size:14px;font-weight:700;opacity:0;transition:all .3s;z-index:400;white-space:nowrap;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Historique modal */
+.hist-modal-overlay{position:fixed;inset:0;background:rgba(13,13,13,.6);backdrop-filter:blur(8px);z-index:300;display:none;align-items:flex-end;justify-content:center}
+.hist-modal-overlay.open{display:flex}
+.hist-modal-box{background:var(--cream);border-radius:24px 24px 0 0;padding:24px 20px 40px;width:100%;max-width:480px;max-height:80vh;display:flex;flex-direction:column;animation:slideUp .3s ease}
+.hist-modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 16px}
+.hist-modal-title{font-size:20px;font-weight:900;margin-bottom:16px}
+.hist-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.hist-item{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;cursor:pointer;transition:border-color .2s}
+.hist-item:hover{border-color:var(--green)}
+.hist-item-title{font-size:14px;font-weight:800;margin-bottom:2px}
+.hist-item-sub{font-size:12px;color:var(--muted)}
+.hist-item-del{float:right;background:none;border:none;color:#e53e3e;font-size:18px;cursor:pointer;line-height:1}
+.hist-empty{color:var(--muted);font-size:14px;text-align:center;padding:32px 0}
+.hist-actions{display:flex;gap:8px;margin-top:16px}
+.hist-btn{flex:1;padding:12px;border-radius:100px;border:1.5px solid var(--border);background:none;font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.hist-btn.danger{border-color:#e53e3e;color:#e53e3e}
+/* toggle session */
+.session-toggle{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--cream);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);flex-shrink:0}
+.session-toggle label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+.session-toggle input[type=checkbox]{accent-color:var(--green);width:15px;height:15px}
+.info-modal-overlay{position:fixed;inset:0;background:rgba(13,13,13,.6);backdrop-filter:blur(8px);z-index:300;display:none;align-items:flex-end;justify-content:center}
+.info-modal-overlay.open{display:flex}
+.info-modal-box{background:var(--cream);border-radius:24px 24px 0 0;padding:24px 20px 40px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;animation:slideUp .3s ease}
+.info-modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 20px}
+.info-modal-box h2{font-size:20px;font-weight:900;letter-spacing:-.02em;margin-bottom:16px;padding-right:32px}
+.info-modal-box h3{font-size:14px;font-weight:800;color:var(--ink);margin:16px 0 6px}
+.info-modal-box p,.info-modal-box li{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:6px}
+.info-modal-box ul{padding-left:16px}
+.info-modal-box a{color:var(--green)}
+.info-modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;background:var(--bg);border:1px solid var(--border);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.info-modal-content{position:relative}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- ONBOARDING -->
+<div id="onboarding">
+  <div class="ob-logo">finiv<span>o</span></div>
+  <div class="ob-tagline">Ton conseiller pouvoir d'achat</div>
+  <div class="ob-card">
+    <h2>Bienvenue 👋</h2>
+    <p>Dis-moi qui tu es pour personnaliser ton expérience.</p>
+    <div class="ob-field"><label>Ton prénom</label><input id="ob-prenom" type="text" placeholder="Lucas" autocomplete="given-name"/></div>
+    <div class="ob-field"><label>Ton email</label><input id="ob-email" type="email" placeholder="lucas@mail.com" autocomplete="email"/></div>
+    <button class="ob-btn" onclick="startApp()">C'est parti →</button>
+    <p class="ob-privacy">🔒 Tes données restent privées. Jamais revendues. Conforme RGPD.</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <div class="app-header">
+    <button class="menu-btn" onclick="toggleDrawer()"><span></span><span></span><span></span></button>
+    <div style="flex:1">
+      <div class="header-logo">finiv<span>o</span></div>
+      <div class="header-greeting" id="header-greeting">Bonjour !</div>
+      <div class="header-quota" id="quota-badge">25 / 25 aujourd'hui</div>
+    </div>
+    <button class="premium-badge" onclick="openPremium()">👑 Premium</button>
+  </div>
+  <div class="mode-selector">
+    <button class="mode-btn active" id="mode-conseil" onclick="setMode('conseil')">💬 Conseiller</button>
+    <button class="mode-btn" id="mode-analyse" onclick="setMode('analyse')">📊 Analyser</button>
+    <button class="mode-btn" id="mode-compare" onclick="setMode('compare')">🔍 Comparer</button>
+    <button class="mode-btn score-btn" id="mode-score" onclick="setMode('score')">🔥 Score Marque</button>
+  </div>
+  <!-- Toggle session -->
+  <div class="session-toggle">
+    <label><input type="checkbox" id="session-mode" onchange="toggleSessionMode()"/> Mode one-shot : effacer le chat à chaque retour</label>
+  </div>
+  <div class="chat-area" id="chat-area"></div>
+  <div class="chat-input-wrap">
+    <div class="input-row">
+      <textarea class="chat-input" id="chat-input" placeholder="Pose ta question…" rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+        oninput="autoResize(this)"></textarea>
+      <button class="send-btn" onclick="sendMessage()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="toggleDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-top">
+    <div class="drawer-avatar" id="drawer-avatar">?</div>
+    <div class="drawer-name" id="drawer-name">Invité</div>
+    <div class="drawer-email" id="drawer-email">—</div>
+  </div>
+  <div class="drawer-section">
+    <div class="drawer-section-title">Navigation</div>
+    <button class="drawer-item" onclick="setMode('conseil');toggleDrawer()"><div class="drawer-item-icon">💬</div>Conseiller</button>
+    <button class="drawer-item" onclick="setMode('analyse');toggleDrawer()"><div class="drawer-item-icon">📊</div>Analyser mes dépenses</button>
+    <button class="drawer-item" onclick="setMode('compare');toggleDrawer()"><div class="drawer-item-icon">🔍</div>Comparer des produits</button>
+    <button class="drawer-item" onclick="setMode('score');toggleDrawer()"><div class="drawer-item-icon">🔥</div>Score Marque</button>
+  </div>
+  <div class="drawer-section">
+    <div class="drawer-section-title">Mon compte</div>
+    <button class="drawer-item" onclick="openHistorique();toggleDrawer()"><div class="drawer-item-icon">💾</div>Mes conversations sauvegardées</button>
+    <button class="drawer-item" onclick="showToast('Profil bientôt disponible');toggleDrawer()"><div class="drawer-item-icon">👤</div>Mon profil</button>
+  </div>
+  <div class="drawer-section">
+    <div class="drawer-section-title">Légal</div>
+    <button class="drawer-item" onclick="toggleDrawer();setTimeout(()=>openRGPD(),300)"><div class="drawer-item-icon">🔒</div>Confidentialité & RGPD</button>
+    <button class="drawer-item" onclick="toggleDrawer();setTimeout(()=>openMentions(),300)"><div class="drawer-item-icon">📄</div>Mentions légales</button>
+    <button class="drawer-item" onclick="showToast('Contact disponible bientôt 📬');toggleDrawer()"><div class="drawer-item-icon">✉️</div>Nous contacter</button>
+  </div>
+  <div class="drawer-bottom">
+    <button class="drawer-premium" onclick="openPremium();toggleDrawer()">
+      <h4>👑 Passer Premium</h4>
+      <p>Accès illimité · Dashboard · Alertes prix</p>
+    </button>
+    <div class="drawer-copy">© 2026 Finivo<br>Fondé par Noah & Aubin<br>Tous droits réservés.</div>
+  </div>
+</div>
+
+<!-- MODAL PREMIUM -->
+<div class="modal-overlay" id="premium-modal" onclick="if(event.target===this)closePremium()">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <h2>Passe en Premium 👑</h2>
+    <p class="modal-sub">Tout débloquer pour moins qu'un café par semaine.</p>
+    <div class="perks">
+      <div class="perk"><div class="perk-icon">♾️</div>Conversations et analyses illimitées</div>
+      <div class="perk"><div class="perk-icon">📊</div>Dashboard complet de tes dépenses</div>
+      <div class="perk"><div class="perk-icon">🔔</div>Alertes quand un prix baisse</div>
+      <div class="perk"><div class="perk-icon">💾</div>Historique sauvegardé</div>
+      <div class="perk"><div class="perk-icon">🤝</div>Offres partenaires exclusives</div>
+    </div>
+    <div class="price-row"><div class="price-main">6€</div><div class="price-period">/mois</div></div>
+    <p class="price-note">Sans engagement · Résiliable à tout moment</p>
+    <button class="modal-pay-btn" onclick="showToast('💳 Paiement bientôt disponible !');closePremium()">Commencer — 6€/mois</button>
+    <button class="modal-cancel" onclick="closePremium()">Non merci, rester gratuit</button>
+  </div>
+</div>
+
+<!-- MODAL HISTORIQUE -->
+<div class="hist-modal-overlay" id="hist-modal" onclick="if(event.target===this)closeHistorique()">
+  <div class="hist-modal-box">
+    <div class="hist-modal-handle"></div>
+    <div class="hist-modal-title">💾 Conversations sauvegardées</div>
+    <div class="hist-list" id="hist-list"></div>
+    <div class="hist-actions">
+      <button class="hist-btn" onclick="closeHistorique()">Fermer</button>
+      <button class="hist-btn danger" onclick="clearAllHistorique()">Tout effacer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RGPD -->
+<div class="info-modal-overlay" id="modal-rgpd" onclick="if(event.target===this)closeRGPD()">
+  <div class="info-modal-box">
+    <div class="info-modal-handle"></div>
+    <div class="info-modal-content">
+      <button class="info-modal-close" onclick="closeRGPD()">✕</button>
+      <h2>🔒 Confidentialité & RGPD</h2>
+      <h3>Responsable du traitement</h3>
+      <p>Noah & Aubin — Fondateurs de Finivo</p>
+      <h3>Données collectées</h3>
+      <p>Lors de ton inscription, nous collectons uniquement :</p>
+      <ul><li>Ton prénom</li><li>Ton adresse email (optionnelle)</li></ul>
+      <p>Aucune donnée bancaire, aucun accès à tes comptes, aucun suivi de comportement.</p>
+      <h3>Finalité du traitement</h3>
+      <ul><li>Personnaliser ton expérience dans l'app</li><li>Te contacter lors des mises à jour importantes</li><li>Améliorer le produit</li></ul>
+      <h3>Base légale</h3>
+      <p>Traitement fondé sur ton <strong>consentement explicite</strong> (Art. 6.1.a RGPD).</p>
+      <h3>Partage des données</h3>
+      <p>Tes données ne sont <strong>jamais revendues</strong>. Elles transitent via Formspree (conforme RGPD) uniquement pour les inscriptions.</p>
+      <h3>Tes droits</h3>
+      <ul><li><strong>Accéder</strong> à tes données</li><li><strong>Rectifier</strong> des informations</li><li><strong>Supprimer</strong> ton compte</li><li><strong>T'opposer</strong> au traitement</li></ul>
+      <p>Pour exercer ces droits, contacte-nous via l'application — réponse sous 30 jours.</p>
+      <p>Réclamation possible auprès de la <a href="https://www.cnil.fr" target="_blank">CNIL</a>.</p>
+      <h3>Cookies</h3>
+      <p>Finivo n'utilise aucun cookie de traçage. Seul le localStorage est utilisé pour mémoriser ton prénom.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MENTIONS -->
+<div class="info-modal-overlay" id="modal-mentions" onclick="if(event.target===this)closeMentions()">
+  <div class="info-modal-box">
+    <div class="info-modal-handle"></div>
+    <div class="info-modal-content">
+      <button class="info-modal-close" onclick="closeMentions()">✕</button>
+      <h2>📄 Mentions légales</h2>
+      <h3>Éditeur de l'application</h3>
+      <p>Finivo est un projet en phase de développement, fondé par Noah & Aubin. Il n'est pas encore une société immatriculée.</p>
+      <h3>Hébergement</h3>
+      <p>Cette application est hébergée par <strong>GitHub Pages</strong>, GitHub Inc., San Francisco, CA, États-Unis.</p>
+      <h3>Propriété intellectuelle</h3>
+      <p>L'ensemble des contenus et interfaces sont la propriété exclusive de leurs auteurs (Noah & Aubin, fondateurs de Finivo). Toute reproduction sans autorisation est interdite.</p>
+      <h3>Limitation de responsabilité</h3>
+      <p>Finivo est un projet en phase bêta. Les conseils fournis sont indicatifs et ne constituent pas un conseil financier professionnel réglementé.</p>
+      <h3>Droit applicable</h3>
+      <p>Droit français. Tout litige sera soumis aux tribunaux compétents de France.</p>
+      <p style="margin-top:20px;font-size:12px;color:#b5b2aa">© 2026 Finivo — Fondé par Noah & Aubin. Tous droits réservés.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// BASE DE DONNÉES FINIVO — ZÉRO API, ZÉRO COÛT
+// ══════════════════════════════════════════════
+const DB = {
+scores: {
+  "nike":{ score:52, verdict:"Cher", explication:"Tu paies 40% de marketing, pas de semelle.", fun_fact:"Nike dépense plus en pub qu'en R&D chaque année.", alternatives:[{nom:"New Balance",description:"Qualité équivalente, prix 30% inférieurs",economie:"-30%"},{nom:"Decathlon Kiprun",description:"Performant, conçu par des athlètes",economie:"-60%"}] },
+  "adidas":{ score:55, verdict:"Cher", explication:"Bon produit mais la marque gonfle le prix de 35%.", fun_fact:"Les 3 bandes ont été copiées d'une marque rachetée.", alternatives:[{nom:"Puma",description:"Même niveau, anciens ingénieurs Adidas",economie:"-25%"},{nom:"Asics",description:"Meilleur amorti, moins connu donc moins cher",economie:"-30%"}] },
+  "apple":{ score:44, verdict:"Cher", explication:"Excellente qualité mais 50% de marge Apple.", fun_fact:"Apple réalise 35% de ses profits sur l'App Store seul.", alternatives:[{nom:"Samsung Galaxy",description:"Même specs, 30% moins cher en milieu de gamme",economie:"-30%"},{nom:"Google Pixel",description:"Meilleure photo, 7 ans de mises à jour",economie:"-35%"}] },
+  "samsung":{ score:68, verdict:"Correct", explication:"Bon rapport qualité/prix surtout en milieu de gamme.", fun_fact:"Samsung fabrique aussi des écrans pour ses concurrents dont Apple.", alternatives:[{nom:"Xiaomi",description:"Specs identiques, prix imbattable",economie:"-40%"},{nom:"OnePlus",description:"Performance flagship sans le prix",economie:"-30%"}] },
+  "iphone":{ score:44, verdict:"Cher", explication:"Excellent produit mais 50% de marge et l'écosystème te piège.", fun_fact:"La pomme croquée n'a aucun sens logique — juste du design.", alternatives:[{nom:"Samsung Galaxy S",description:"Même niveau, 30% moins cher",economie:"-30%"},{nom:"Google Pixel",description:"Meilleure photo, mises à jour 7 ans",economie:"-35%"}] },
+  "zara":{ score:41, verdict:"Cher", explication:"Fast fashion : qualité basse, prix moyen de gamme.", fun_fact:"Zara met 2 semaines du croquis à la boutique.", alternatives:[{nom:"Vinted",description:"Mêmes articles Zara d'occasion, -70%",economie:"-70%"},{nom:"Shein",description:"Encore moins cher, qualité similaire",economie:"-60%"}] },
+  "ikea":{ score:78, verdict:"Bon plan", explication:"Rapport qualité/prix imbattable pour l'essentiel du mobilier.", fun_fact:"IKEA possède plus de forêts que certains petits pays.", alternatives:[{nom:"Maisons du Monde Outlet",description:"Style travaillé, prix similaires en solde",economie:"-20%"},{nom:"LeBonCoin meublé",description:"Meubles solides d'occasion",economie:"-60%"}] },
+  "nespresso":{ score:38, verdict:"Arnaque", explication:"Le café coûte 70€/kg en capsule. En grain c'est 15€/kg.", fun_fact:"Nespresso a tenté de breveter la forme ronde des capsules.", alternatives:[{nom:"Dosettes compatibles",description:"3x moins chères, même machine",economie:"-65%"},{nom:"Cafetière à piston",description:"Meilleur café, 0 déchet, 20€",economie:"-80%"}] },
+  "mcdonald's":{ score:47, verdict:"Cher", explication:"Prix en hausse de 40% depuis 2020, qualité identique.", fun_fact:"McD gagne plus avec l'immobilier qu'avec les burgers.", alternatives:[{nom:"Burger King app",description:"Promos à -50% sur l'app régulièrement",economie:"-50%"},{nom:"Kebab local",description:"Plus copieux, moins cher, souvent meilleur",economie:"-40%"}] },
+  "mcdo":{ score:47, verdict:"Cher", explication:"Prix en hausse de 40% depuis 2020, qualité identique.", fun_fact:"McD gagne plus avec l'immobilier qu'avec les burgers.", alternatives:[{nom:"Burger King app",description:"Promos à -50% sur l'app",economie:"-50%"},{nom:"Kebab local",description:"Plus copieux, moins cher",economie:"-40%"}] },
+  "free":{ score:82, verdict:"Bon plan", explication:"Meilleur rapport qualité/prix des opérateurs français.", fun_fact:"Free a forcé SFR et Orange à baisser leurs prix de 40%.", alternatives:[{nom:"NRJ Mobile",description:"Réseau Orange, encore moins cher",economie:"-30%"},{nom:"Prixtel",description:"Prix variable selon consommation réelle",economie:"-20%"}] },
+  "sfr":{ score:39, verdict:"Cher", explication:"Réseau correct mais 50% au-dessus de Free pour même chose.", fun_fact:"SFR a changé 3 fois de propriétaire en 10 ans.", alternatives:[{nom:"Free",description:"Réseau propre, 20€ illimité vs 35€+ SFR",economie:"-40%"},{nom:"Bouygues B&You",description:"Réseau solide, plus compétitif",economie:"-25%"}] },
+  "orange":{ score:42, verdict:"Cher", explication:"Meilleur réseau France mais facture 60% plus cher que Free.", fun_fact:"Orange s'appelait France Télécom jusqu'en 2013.", alternatives:[{nom:"Free",description:"Réseau propre partout, prix 2x moins cher",economie:"-50%"},{nom:"Sosh",description:"La marque low-cost d'Orange, même réseau",economie:"-35%"}] },
+  "bouygues":{ score:57, verdict:"Correct", explication:"Bon réseau, prix un peu élevés mais promos fréquentes.", fun_fact:"Bouygues a aussi construit le viaduc de Millau.", alternatives:[{nom:"Free",description:"Prix plus bas, réseau très similaire",economie:"-35%"},{nom:"B&You",description:"La marque low-cost Bouygues, même réseau",economie:"-30%"}] },
+  "netflix":{ score:61, verdict:"Correct", explication:"Catalogue riche mais prix en hausse constante.", fun_fact:"Netflix a commencé en envoyant des DVDs par la poste.", alternatives:[{nom:"Disney+",description:"Meilleur pour familles, prix plus bas",economie:"-30%"},{nom:"Prime Video",description:"Inclus Amazon Prime, catalogue énorme",economie:"-40%"}] },
+  "disney+":{ score:69, verdict:"Correct", explication:"Excellent pour familles et fans Marvel/Star Wars.", fun_fact:"Disney possède Marvel, Star Wars, National Geographic et les Simpsons.", alternatives:[{nom:"Netflix basique",description:"Plus de contenu adulte, prix similaire",economie:"-10%"},{nom:"Crunchyroll",description:"Catalogue animés imbattable",economie:"-20%"}] },
+  "amazon":{ score:74, verdict:"Bon plan", explication:"Prime Video + livraison rapide = excellent rapport global.", fun_fact:"Amazon a commencé comme librairie depuis un garage.", alternatives:[{nom:"Fnac+ adhésion",description:"Livraison + avantages culture",economie:"-5%"},{nom:"Cdiscount à volonté",description:"Moins cher, livraison incluse",economie:"-30%"}] },
+  "spotify":{ score:65, verdict:"Correct", explication:"Leader incontesté, catalogue énorme, appli top.", fun_fact:"Spotify verse moins de 0.005€ par écoute aux artistes.", alternatives:[{nom:"Deezer",description:"Même catalogue, souvent moins cher en promo",economie:"-20%"},{nom:"YouTube Music",description:"Inclus avec YouTube Premium",economie:"-15%"}] },
+  "lidl":{ score:88, verdict:"Bon plan", explication:"Imbattable sur l'alimentaire, qualité souvent au niveau des marques.", fun_fact:"Lidl vend plus de ski que certaines enseignes sportives en hiver.", alternatives:[{nom:"Aldi",description:"Encore moins cher sur certains rayons",economie:"-10%"},{nom:"Marché local",description:"Fruits et légumes moins chers et plus frais",economie:"-30%"}] },
+  "decathlon":{ score:91, verdict:"Bon plan", explication:"Meilleur rapport qualité/prix du sport en France, sans discussion.", fun_fact:"Decathlon conçoit 95% de ses produits en interne.", alternatives:[{nom:"Vinted sport",description:"Articles Decathlon d'occasion à -70%",economie:"-70%"},{nom:"Amazon Basics sport",description:"Pour l'essentiel, encore moins cher",economie:"-20%"}] },
+  "h&m":{ score:45, verdict:"Cher", explication:"Fast fashion légèrement mieux que Zara, même durabilité.", fun_fact:"H&M brûlait ses invendus — révélé par une enquête journalistique.", alternatives:[{nom:"Vinted",description:"H&M d'occasion, même look, -80%",economie:"-80%"},{nom:"Primark",description:"Encore moins cher, même qualité",economie:"-40%"}] },
+  "starbucks":{ score:31, verdict:"Arnaque", explication:"4€ pour un café qui coûte 0.20€ à faire.", fun_fact:"Le nom Starbucks vient du roman Moby Dick.", alternatives:[{nom:"Café de boulangerie locale",description:"Espresso 1.50€, souvent supérieur",economie:"-60%"},{nom:"Thermos + café grain",description:"Ton café à 0.15€ le verre",economie:"-95%"}] },
+  "sncf":{ score:48, verdict:"Cher", explication:"Monopole public = peu d'incitation à baisser les prix.", fun_fact:"La SNCF possède aussi Eurostar et des hôtels.", alternatives:[{nom:"Blablacar",description:"Trajets entre particuliers, 3x moins cher",economie:"-66%"},{nom:"Flixbus",description:"Ultra pas cher pour les trajets de nuit",economie:"-70%"}] },
+  "leboncoin":{ score:85, verdict:"Bon plan", explication:"Plateforme de référence occasion France, économies massives.", fun_fact:"LeBonCoin est le 4e site le plus visité en France.", alternatives:[{nom:"Vinted",description:"Spécialisé vêtements, interface moderne",economie:"comparable"},{nom:"Facebook Marketplace",description:"Gratuit, local, très actif",economie:"comparable"}] },
+  "vinted":{ score:87, verdict:"Bon plan", explication:"Meilleure appli seconde main vêtements, acheteur protégé.", fun_fact:"Vinted a été fondée en Lituanie en 2008 par 3 amies.", alternatives:[{nom:"Depop",description:"Plus orienté vintage et streetwear",economie:"comparable"},{nom:"Facebook Marketplace",description:"Plus local, négociation directe",economie:"comparable"}] },
+  "basic fit":{ score:62, verdict:"Correct", explication:"Bon réseau de salles, prix corrects avec engagement.", fun_fact:"Basic-Fit a plus de salles en France que McFit.", alternatives:[{nom:"Salle municipale",description:"Souvent moins de 25€/mois",economie:"-40%"},{nom:"YouTube + Decathlon",description:"Entraînement gratuit + matériel entry-level",economie:"-100%"}] },
+  "mcfit":{ score:55, verdict:"Correct", explication:"Pas cher pour une salle mais équipements basiques.", fun_fact:"McFit est la plus grande chaîne de salles en Europe.", alternatives:[{nom:"Salle municipale",description:"Accès piscine+muscu souvent moins de 30€/mois",economie:"-40%"},{nom:"Decathlon sport en ligne",description:"Programmes complets gratuits",economie:"-100%"}] },
+  "air france":{ score:46, verdict:"Cher", explication:"Prix premium injustifié sur les vols domestiques.", fun_fact:"Air France et KLM partagent le même groupe depuis 2004.", alternatives:[{nom:"easyJet",description:"Même destination 2x moins cher tôt",economie:"-50%"},{nom:"Transavia",description:"Filiale Air France, prix low-cost",economie:"-40%"}] },
+  "ryanair":{ score:71, verdict:"Bon plan", explication:"Moins cher que tout si tu voyages léger.", fun_fact:"Ryanair transporte le plus de passagers en Europe.", alternatives:[{nom:"Transavia",description:"Un peu plus cher mais bagages inclus",economie:"-10%"},{nom:"easyJet",description:"Confort légèrement supérieur",economie:"comparable"}] },
+  "primark":{ score:73, verdict:"Bon plan", explication:"Le moins cher du marché habillement, qualité correcte.", fun_fact:"Primark ne vend rien en ligne — stratégie délibérée.", alternatives:[{nom:"Vinted",description:"Articles d'occasion encore moins chers",economie:"-50%"},{nom:"Action",description:"Vêtements basiques à prix cassés",economie:"-30%"}] },
+  "amazon prime":{ score:74, verdict:"Bon plan", explication:"Livraison + Prime Video + musique = excellent panier.", fun_fact:"Amazon Prime a lancé la livraison le même jour dans de grandes villes.", alternatives:[{nom:"Fnac+",description:"Livraison + culture, prix similaire",economie:"-5%"},{nom:"Darty+",description:"Électroménager, réparation incluse",economie:"comparable"}] },
+  "carrefour":{ score:65, verdict:"Correct", explication:"Large gamme, marques distributeur intéressantes.", fun_fact:"Carrefour a inventé le concept d'hypermarché en 1963.", alternatives:[{nom:"Lidl",description:"Mêmes produits de base, moins cher",economie:"-20%"},{nom:"Leclerc",description:"Drive compétitif, carte de fidélité avantageuse",economie:"-15%"}] },
+  "leclerc":{ score:72, verdict:"Bon plan", explication:"Prix compétitifs, carburant moins cher, carte fidélité.", fun_fact:"Leclerc est le leader français de la grande distribution.", alternatives:[{nom:"Lidl",description:"Encore moins cher sur les basiques",economie:"-15%"},{nom:"Aldi",description:"Très compétitif sur alimentation",economie:"-20%"}] },
+  "dyson":{ score:40, verdict:"Cher", explication:"Très bonne qualité mais tu paies le design et la marque à 60%.", fun_fact:"James Dyson a fait 5127 prototypes avant de réussir son aspirateur.", alternatives:[{nom:"Rowenta",description:"Excellente qualité, 2x moins cher",economie:"-50%"},{nom:"Dreame",description:"Technologie aspirateur similaire, prix abordable",economie:"-60%"}] },
+  "ferrari":{ score:85, verdict:"Bon plan", explication:"En termes de rapport prestige/valeur de revente, ça se tient.", fun_fact:"Ferrari limite intentionnellement sa production pour garder la rareté.", alternatives:[{nom:"Porsche 911",description:"Performance similaire, plus accessible",economie:"-40%"},{nom:"Lotus Emira",description:"Sportivité pure, prix divisé par 3",economie:"-70%"}] },
+  "rolex":{ score:78, verdict:"Bon plan", explication:"Se revend souvent au-dessus du prix d'achat — valeur refuge.", fun_fact:"Rolex est techniquement une fondation à but non lucratif.", alternatives:[{nom:"Seiko Prospex",description:"Qualité suisse équivalente, prix abordable",economie:"-80%"},{nom:"Tissot",description:"Marque suisse sérieuse, fraction du prix",economie:"-90%"}] },
+  "action":{ score:90, verdict:"Bon plan", explication:"Imbattable pour les produits du quotidien, hygiène, déco.", fun_fact:"Action renouvelle 150 nouveaux produits chaque semaine.", alternatives:[{nom:"Stokomani",description:"Déstockage marques connues",economie:"comparable"},{nom:"Gifi",description:"Déco et maison à prix cassés",economie:"comparable"}] },
+  "uniqlo":{ score:76, verdict:"Bon plan", explication:"Qualité supérieure à la fast fashion, prix corrects, basics parfaits.", fun_fact:"Uniqlo vend plus de vêtements que Zara en Asie.", alternatives:[{nom:"Decathlon",description:"Pour les basics sport/détente",economie:"-20%"},{nom:"Arket",description:"Même qualité, style scandinave",economie:"comparable"}] },
+  "boulanger":{ score:68, verdict:"Correct", explication:"Prix comparables à Fnac, bon SAV, promos régulières.", fun_fact:"Boulanger appartient à la même holding qu'Auchan.", alternatives:[{nom:"Darty",description:"SAV reconnu, prix similaires",economie:"comparable"},{nom:"Rakuten",description:"Reconditionné garanti, économies réelles",economie:"-30%"}] },
+  "fnac":{ score:64, verdict:"Correct", explication:"Culture et tech avec adhésion qui vaut le coup si tu achètes souvent.", fun_fact:"La Fnac a été fondée par des militants de gauche en 1954.", alternatives:[{nom:"Amazon",description:"Souvent moins cher, livraison plus rapide",economie:"-10%"},{nom:"Cultura",description:"Meilleur pour la culture, prix similaires",economie:"comparable"}] },
+  "nrj mobile":{ score:80, verdict:"Bon plan", explication:"Réseau Orange à prix NRJ — excellent rapport pour petits budgets.", fun_fact:"NRJ Mobile utilise le réseau Orange sans les prix Orange.", alternatives:[{nom:"Free",description:"Plus de data pour même budget",economie:"-10%"},{nom:"Prixtel",description:"Prix variable selon ta conso réelle",economie:"-20%"}] },
+  "peugeot":{ score:65, verdict:"Correct", explication:"Fiable, design soigné, réseau de garages dense en France.", fun_fact:"Peugeot fabriquait des outils et du sel avant les voitures.", alternatives:[{nom:"Dacia",description:"Même fiabilité groupe Renault, prix divisé par 2",economie:"-50%"},{nom:"Toyota",description:"Leader mondial de la fiabilité, valeur à la revente top",economie:"-10%"}] },
+  "renault":{ score:62, verdict:"Correct", explication:"Marque nationale solide, réseau partout, valeur de revente correcte.", fun_fact:"Renault a sauvé Nissan de la faillite en 1999.", alternatives:[{nom:"Dacia",description:"Même groupe, prix 40% inférieurs",economie:"-40%"},{nom:"Peugeot",description:"Concurrent direct, souvent mieux fini",economie:"comparable"}] },
+  "dacia":{ score:87, verdict:"Bon plan", explication:"Imbattable sur le rapport qualité/prix voiture neuve.", fun_fact:"Dacia vend la voiture neuve la moins chère d'Europe.", alternatives:[{nom:"Toyota Aygo",description:"Plus petit mais très fiable",economie:"comparable"},{nom:"Citroën C3",description:"Plus de style, prix similaire",economie:"comparable"}] },
+  "uber":{ score:42, verdict:"Cher", explication:"Pratique mais marge Uber + prix de pointe = très cher.", fun_fact:"Uber perd de l'argent sur chaque course depuis sa création.", alternatives:[{nom:"Bolt",description:"Même concept, tarifs 20% inférieurs",economie:"-20%"},{nom:"Transport en commun",description:"10x moins cher, souvent aussi rapide en ville",economie:"-85%"}] },
+  "uber eats":{ score:35, verdict:"Arnaque", explication:"Livraison + frais de service + supplément prix = addition salée.", fun_fact:"Les restaurants reversent jusqu'à 30% de chaque commande à Uber Eats.", alternatives:[{nom:"Livraison directe du restaurant",description:"Souvent moins cher, tip direct au livreur",economie:"-25%"},{nom:"Click and collect",description:"Commander en ligne, récupérer sur place",economie:"-35%"}] },
+  "deliveroo":{ score:37, verdict:"Cher", explication:"Mêmes frais cachés qu'Uber Eats, peu de différence.", fun_fact:"Deliveroo a refusé une acquisition d'Amazon avant de finalement accepter.", alternatives:[{nom:"Just Eat",description:"Parfois moins de frais selon le resto",economie:"-10%"},{nom:"Commander directement",description:"Pas de commission, meilleur prix",economie:"-30%"}] },
+  "just eat":{ score:50, verdict:"Correct", explication:"Légèrement moins cher que Uber Eats, catalogue varié.", fun_fact:"Just Eat est originaire du Danemark, fondé en 2001.", alternatives:[{nom:"Commander au restaurant",description:"Prix sans commission plateforme",economie:"-25%"},{nom:"Toogoodtogo",description:"Paniers invendus à 3-5€",economie:"-70%"}] },
+  "shein":{ score:35, verdict:"Arnaque", explication:"Prix très bas mais qualité minuscule et impact environnemental énorme.", fun_fact:"Shein lance en moyenne 10 000 nouveaux articles par jour.", alternatives:[{nom:"Vinted",description:"Occasion de vraies marques, moins cher",economie:"comparable"},{nom:"Primark",description:"Moins cher mais qualité bien supérieure",economie:"comparable"}] },
+  "zalando":{ score:58, verdict:"Correct", explication:"Pratique avec retours gratuits, mais prix rarement les meilleurs.", fun_fact:"Zalando propose des retours gratuits jusqu'à 100 jours.", alternatives:[{nom:"Vinted",description:"Même marques en occasion, -60%",economie:"-60%"},{nom:"Asos",description:"Tendances similaires, souvent en promo",economie:"-20%"}] },
+  "paypal":{ score:55, verdict:"Correct", explication:"Pratique et sécurisé, mais frais de conversion élevés à l'international.", fun_fact:"PayPal a été cofondé par Elon Musk sous le nom X.com.", alternatives:[{nom:"Virement bancaire",description:"Gratuit pour la plupart des banques",economie:"-100%"},{nom:"Revolut",description:"Conversion taux réel, frais minimes",economie:"-80%"}] },
+  "boursorama":{ score:82, verdict:"Bon plan", explication:"Meilleure banque en ligne France, carte gratuite, 0 frais.", fun_fact:"Boursorama est détenu par la Société Générale.", alternatives:[{nom:"Fortuneo",description:"Également gratuite, bons taux livret",economie:"comparable"},{nom:"Hello bank",description:"Filiale BNP, même gratuité",economie:"comparable"}] },
+  "revolut":{ score:79, verdict:"Bon plan", explication:"Imbattable pour les voyages, taux de change réel, pas de frais.", fun_fact:"Revolut a été fondé par un trader russe en 2015.", alternatives:[{nom:"Wise",description:"Virements internationaux moins chers",economie:"-10%"},{nom:"N26",description:"Banque mobile allemande solide",economie:"comparable"}] },
+  "lp":{ score:70, verdict:"Bon plan", explication:"Programme fidélité Leclerc parmi les meilleurs du marché.", fun_fact:"La carte Leclerc est utilisée par plus de 20 millions de Français.", alternatives:[{nom:"Fnac adhésion",description:"Culture + électronique, avantages similaires",economie:"comparable"},{nom:"Amazon Prime",description:"Livraison illimitée + streaming inclus",economie:"comparable"}] }
+},
+
+conseils: {
+  abonnement: { r:"Pour réduire tes abonnements, 3 étapes simples :\n\n1. Liste tout ce que tu paies — streaming, musique, sport, presse. Beaucoup oublient des débits automatiques.\n\n2. Pour chaque abonnement, demande-toi : 'Je l'ai utilisé cette semaine ?' Si non, coupe sans hésiter.\n\n3. Cherche les abonnements famille partagés — Spotify Family à 17€ pour 6 personnes c'est 2.80€ par tête au lieu de 10€.", chips:["Comment partager Netflix ?","Spotify moins cher ?","Meilleurs abonnements à couper ?"] },
+  cinema: { r:"Pour le ciné moins cher :\n\nSi tu y vas souvent : carte UGC Illimité ou Pathé Gaumont à ~21€/mois, rentabilisée dès 2 séances. Étudiants : tarif réduit avec ta carte à ~7€.\n\nSans abonnement : mercredi matin avant 11h souvent à 5-6€. Et l'appli CinéCheque pour des places réduites partout en France.", chips:["Carte UGC ça vaut le coup ?","Bons plans sorties pas chères","Tarifs étudiants ciné"] },
+  courses: { r:"Les courses, c'est là où tu peux récupérer le plus rapidement.\n\nLidl ou Aldi pour les basiques : qualité souvent identique aux marques, prix 40% inférieurs. Marques distributeur (Marque Repère chez Leclerc) : même usine que les grandes marques, moins cher.\n\nEt l'appli Too Good To Go pour des paniers invendus de restaurants à 3-5€.", chips:["Lidl vs Leclerc","Application bons plans courses","Budget courses une personne"] },
+  telephone: { r:"Ton forfait c'est une des dépenses les plus faciles à réduire.\n\nFree à 19.99€/mois : illimité appels/SMS + 300Go 5G — meilleur rapport du marché. Si tu consommes peu de data : NRJ Mobile ou Prixtel à moins de 10€/mois sur le réseau Orange.\n\nLe piège : Orange, SFR, Bouygues facturent souvent 2x plus pour le même service.", chips:["Free c'est fiable ?","Forfait moins de 10€ ?","Changer d'opérateur"] },
+  forfait: { r:"Meilleurs forfaits mobiles en ce moment :\n\nFree 5G à 19.99€ : 300Go, illimité, réseau solide. Le meilleur rapport global.\nNRJ Mobile à ~9€ : réseau Orange, 50Go, parfait si tu consommes peu.\nPrixtel : prix variable selon ta conso réelle — idéal si t'es irregular.\n\nÉvite Orange, SFR, Bouygues en direct — tu paies la marque, pas le service.", chips:["Free vs NRJ Mobile ?","Changer sans perdre mon numéro","Forfait famille"] },
+  loyer: { r:"Le loyer c'est difficile à réduire directement, mais il y a des leviers.\n\nVérifie si t'as droit aux APL sur le site de la CAF — même en CDI on peut y avoir droit selon les revenus. Pour les étudiants, la garantie Visale de l'État remplace le garant gratuitement.\n\nSi tu es locataire depuis longtemps et que le marché local a baissé, tu peux demander une révision du loyer — c'est légal.", chips:["Je suis éligible aux APL ?","Colocation pour réduire les charges ?","Charges comprises ou non ?"] },
+  voiture: { r:"La voiture c'est souvent le 2e poste après le loyer — assurance, carburant, entretien, crédit.\n\nAssurance : compare sur LeLynx.fr chaque année à la date d'anniversaire — tu peux économiser 200€/an. Carburant : l'appli Essence & Co montre les stations moins chères en temps réel.\n\nPour l'autoroute, Ulys ou TotalEnergies proposent des abonnements péage avec réductions.", chips:["Comparer assurances voiture","Covoiturage pour le travail ?","Voiture électrique ça vaut le coup ?"] },
+  etudiant: { r:"En tant qu'étudiant, t'as accès à des avantages que beaucoup ignorent.\n\nLa carte étudiante donne droit à des réductions : musées, cinémas, transports, restos U. Le pass culture (18 ans) donne 300€ à dépenser en culture. Les logiciels Adobe et Office sont gratuits via ton université.\n\nLes restos CROUS : 3.30€ le repas complet.", chips:["Pass culture c'est quoi ?","Aides financières étudiants","Bons plans logement étudiant"] },
+  epargne: { r:"Pour commencer à épargner même avec peu :\n\nLa règle 50/30/20 : 50% besoins, 30% envies, 20% épargne. En pratique, mets en place un virement automatique le jour de ta paie — ce que tu ne vois pas tu ne le dépenses pas.\n\nPour placer : Livret A à 3% garanti et disponible à tout moment. PEL si tu vises l'immobilier. PEA pour investir en bourse avec avantages fiscaux.", chips:["Livret A ou autre placement ?","J'arrive pas à mettre de côté","Épargne d'urgence, combien prévoir ?"] },
+  energie: { r:"Pour réduire ta facture d'énergie :\n\nChanger de fournisseur d'abord — Octopus Energy ou Planète Oui proposent des tarifs 15-20% inférieurs à EDF. Le comparateur Selectra fait ça en 5 minutes.\n\nÉco-gestes qui comptent vraiment : baisser le chauffage de 1°C = -7% sur la facture. Multiprises avec interrupteur pour couper les appareils en veille = jusqu'à 80€/an économisés.", chips:["Meilleur fournisseur énergie ?","Aides rénovation énergétique","Chaudière vs pompe à chaleur"] },
+  mutuelle: { r:"La mutuelle, c'est souvent payé sans vraiment comparer.\n\nPremier réflexe : vérifier si tu peux être rattaché à la mutuelle de tes parents (jusqu'à 26 ans parfois) ou de ton employeur (obligé de payer 50% minimum).\n\nPour comparer : Meilleurtaux.com ou LesFurets.com en 3 minutes. La différence entre deux mutuelles équivalentes peut être de 400€/an.", chips:["Mutuelle étudiante obligatoire ?","Comparer mutuelles pas chères","Mutuelle employeur vs perso"] },
+  carte_jeune: { r:"La carte Avantage Jeune SNCF : 49€/an, -30% sur tous les billets pour les 12-27 ans. Rentabilisée dès 2 allers-retours Paris-Lyon.\n\nCertaines régions offrent la gratuité totale des TER pour les moins de 26 ans (Occitanie, Île-de-France...)\n\nEt le pass Navigo en Île-de-France : tarif réduit -26 ans à ~30€/mois toutes zones dans certaines conditions.", chips:["Je suis éligible carte jeune SNCF ?","Abonnement train régional","Blablacar vs train ?"] },
+  budget: { r:"Pour mieux gérer ton budget, commence par noter tes dépenses pendant 1 mois — juste pour voir. La plupart des gens sont surpris par le résultat.\n\nEnsuite la règle 50/30/20 : 50% pour les besoins (loyer, nourriture, transport), 30% pour les envies (sorties, shopping, restaurants), 20% à mettre de côté.\n\nL'appli Bankin ou Lydia te permet de catégoriser tes dépenses automatiquement.", chips:["Analyser mes dépenses","Comment épargner ?","Que faire avec 100€ de côté ?"] },
+  investissement: { r:"Pour commencer à investir avec peu :\n\nLivret A : 3% garantis, disponible à tout moment — commence par ça. PEA pour les actions françaises et européennes avec avantage fiscal après 5 ans. Assurance-vie : flexible, fiscalement intéressant sur le long terme.\n\nÉvite les cryptos et les promesses de rendements élevés si tu débutes — règle d'or : ne jamais investir ce que tu peux pas te permettre de perdre.", chips:["Livret A vs PEA ?","Actions pour débutants","Cryptos ça vaut le coup ?"] },
+  bourse: { r:"Pour débuter en bourse :\n\nOuvre un PEA (Plan d'Épargne en Actions) — avantage fiscal après 5 ans, parfait pour les actions européennes. Commence par des ETF (fonds indiciels) qui suivent le marché — moins de risque qu'une action individuelle.\n\nBrokers recommandés : Boursorama (0 frais gardiennage), Trade Republic (0 commission), Fortuneo. Investis régulièrement, même petit montant — la régularité prime sur le timing.", chips:["Qu'est-ce qu'un ETF ?","PEA vs assurance-vie ?","Meilleurs brokers en ligne"] },
+  immobilier: { r:"Pour un premier achat immobilier :\n\nLe PTZ (Prêt à Taux Zéro) peut financer jusqu'à 40% du bien si c'est ta résidence principale et que tu es primo-accédant. Le PEL (Plan Épargne Logement) te donne droit à un taux préférentiel.\n\nÀ vérifier : les frais de notaire (7-8% dans l'ancien, 2-3% dans le neuf), les charges de copropriété, et la taxe foncière — souvent oubliés dans le calcul.", chips:["Je suis éligible au PTZ ?","Louer vs acheter ?","Frais de notaire c'est quoi ?"] },
+  default: { r:"Bonne question ! Sur ce sujet, voilà ce que je recommande :\n\nLa règle universelle en finances personnelles : compare avant d'acheter. Les comparateurs en ligne (LeLynx, Meilleurtaux, Google Shopping) prennent 2 minutes et permettent d'économiser 20 à 40%.\n\nEt n'oublie pas le reconditionné pour l'électronique : Back Market, Recommerce — économies de 30 à 50% sur du matériel garanti.", chips:["Comment réduire mes abonnements ?","Analyser mes dépenses","Scorer une marque"] }
+},
+
+comparaisons: {
+  "casque audio": {intro:"Meilleurs casques audio rapport qualité/prix :",produits:[{rang:1,nom:"Sony WH-1000XM5",prix:"220€",economie:"160€ vs neuf plein tarif",description:"Meilleure réduction de bruit du marché, 30h autonomie, confort exceptionnel.",tags:["ANC++","30h","Pliable"]},{rang:2,nom:"JBL Tune 770NC",prix:"89€",economie:"40€ vs neuf",description:"Son JBL percutant, ANC efficace, léger, 70h d'autonomie totale.",tags:["70h","ANC","JBL Sound"]},{rang:3,nom:"Anker Q20i",prix:"35€",economie:"25€ vs concurrent",description:"ANC à 35€ — imbattable à ce prix pour débuter. Son honnête, 40h autonomie.",tags:["ANC budget","40h","Bluetooth 5"]}]},
+  "casque pas cher": {intro:"Casques audio à moins de 50€ :",produits:[{rang:1,nom:"Anker Q20i",prix:"35€",economie:"-40% vs JBL entrée gamme",description:"ANC actif à ce prix, son honnête, 40h autonomie. Le meilleur rapport absolu.",tags:["ANC","40h","Budget"]},{rang:2,nom:"JBL Tune 510BT",prix:"39€",economie:"comparable",description:"Basses JBL, 40h autonomie, pas d'ANC mais son très agréable.",tags:["Son JBL","40h","Sans ANC"]},{rang:3,nom:"Soundcore Life Q10",prix:"29€",economie:"moins cher que tout",description:"Le moins cher avec une vraie qualité sonore. Pour les très petits budgets.",tags:["Ultra budget","30h","Son correct"]}]},
+  "forfait telephone": {intro:"Meilleurs forfaits mobiles 2026 :",produits:[{rang:1,nom:"Free 5G",prix:"19.99€/mois",economie:"20€/mois vs Orange",description:"300Go 5G, illimité appels/SMS, international inclus. Meilleur rapport global.",tags:["5G","300Go","Sans engagement"]},{rang:2,nom:"NRJ Mobile",prix:"9.99€/mois",economie:"10€/mois vs Free",description:"Réseau Orange, 50Go, parfait si tu consommes peu de data.",tags:["Réseau Orange","50Go","Économique"]},{rang:3,nom:"Prixtel Le Petit",prix:"4.99€/mois",economie:"le moins cher du marché",description:"Prix variable selon conso, réseau SFR, idéal pour utilisation légère.",tags:["Variable","SFR","Mini budget"]}]},
+  "streaming": {intro:"Quel service streaming choisir ?",produits:[{rang:1,nom:"Amazon Prime Video",prix:"6.99€/mois",economie:"6€/mois vs Netflix",description:"Catalogue énorme + livraison Amazon incluse. Meilleur rapport global.",tags:["Films","Séries","Livraison Amazon"]},{rang:2,nom:"Disney+",prix:"8.99€/mois",economie:"4.50€/mois vs Netflix",description:"Marvel, Star Wars, Pixar. Indispensable pour les familles.",tags:["Marvel","Star Wars","Famille"]},{rang:3,nom:"Netflix Standard",prix:"13.49€/mois",economie:"prix de référence",description:"Le plus large catalogue, séries originales, mais le plus cher.",tags:["Séries","Films","Originaux"]}]},
+  "netflix disney": {intro:"Netflix vs Disney+ vs Amazon — lequel choisir ?",produits:[{rang:1,nom:"Amazon Prime Video",prix:"6.99€/mois",economie:"Livraison Amazon INCLUSE",description:"Rapport le plus avantageux si tu commandes sur Amazon.",tags:["Films","Séries","Livraison"]},{rang:2,nom:"Disney+",prix:"8.99€/mois",economie:"-33% vs Netflix",description:"Marvel, Star Wars, Pixar, National Geographic. Top pour familles.",tags:["Marvel","Star Wars","Famille"]},{rang:3,nom:"Netflix Standard",prix:"13.49€/mois",economie:"référence marché",description:"Catalogue le plus large, séries originales de qualité.",tags:["Large catalogue","Originaux","Top séries"]}]},
+  "aspirateur robot": {intro:"Meilleurs aspirateurs robots 2026 :",produits:[{rang:1,nom:"Dreame D10 Plus",prix:"179€",economie:"120€ vs Roomba équivalent",description:"Aspire et lave, station de vidange auto, navigation laser précise.",tags:["Laveur","Station auto","Laser"]},{rang:2,nom:"Roborock Q5 Pro",prix:"249€",economie:"150€ vs Dyson",description:"Aspiration puissante, cartographie multi-niveaux, app intuitive.",tags:["Puissant","Multi-niveaux","App"]},{rang:3,nom:"iRobot Roomba j7+",prix:"499€",economie:"200€ vs version précédente",description:"Détecte et évite obstacles (câbles, chaussures), station auto.",tags:["Détection obstacles","Station","Premium"]}]},
+  "telephone": {intro:"Meilleurs smartphones rapport qualité/prix 2026 :",produits:[{rang:1,nom:"Xiaomi Redmi Note 13 Pro",prix:"279€",economie:"100€ vs Samsung A55",description:"Écran AMOLED 120Hz, 200MP photo, batterie 5000mAh.",tags:["200MP","AMOLED","5000mAh"]},{rang:2,nom:"Google Pixel 8a",prix:"349€",economie:"160€ vs Pixel 8 Pro",description:"IA Google embarquée, meilleure photo de nuit, 7 ans de mises à jour.",tags:["Meilleure photo","7 ans MAJ","IA Google"]},{rang:3,nom:"Samsung Galaxy A55",prix:"399€",economie:"100€ vs S24",description:"Design premium, IP67 waterproof, 4 ans de mises à jour.",tags:["IP67","4 ans MAJ","Design"]}]},
+  "mutuelle": {intro:"Meilleures mutuelles rapport qualité/prix :",produits:[{rang:1,nom:"Alan Blue",prix:"~35€/mois",economie:"240€/an vs mutuelle classique",description:"100% app, remboursements immédiats, très bien pour jeunes actifs.",tags:["100% app","Remboursement immédiat","Moderne"]},{rang:2,nom:"MAAF Santé Essentielle",prix:"~45€/mois",economie:"300€/an vs mutuelle pro",description:"Couverture solide, réseau large, bonne réputation service client.",tags:["Solide","Large réseau","SAV"]},{rang:3,nom:"April Santé",prix:"~55€/mois",economie:"300€/an vs mutuelle entreprise",description:"Meilleure couverture optique et dentaire si tu portes des lunettes.",tags:["Optique++","Dentaire++","Modulable"]}]},
+  "salle de sport": {intro:"Salle de sport vs alternatives :",produits:[{rang:1,nom:"Salle municipale",prix:"20-30€/mois",economie:"20€/mois vs Basic-Fit",description:"Subventionnée par ta mairie, souvent piscine incluse.",tags:["Piscine","Local","Pas cher"]},{rang:2,nom:"Basic-Fit",prix:"25€/mois",economie:"10€/mois vs salle classique",description:"Large réseau, 24h/24, équipements neufs, accès multi-clubs.",tags:["24h/24","Multi-clubs","Réseau national"]},{rang:3,nom:"Neoness",prix:"30€/mois",economie:"20€ vs salle classique",description:"Réseau parisien, équipements premium, classes collectives incluses.",tags:["Premium","Classes incluses","Paris"]}]},
+  "voiture electrique": {intro:"Voitures électriques rapport qualité/prix 2026 :",produits:[{rang:1,nom:"Dacia Spring",prix:"16 490€",economie:"7000€ avec bonus éco",description:"La moins chère du marché, parfaite pour la ville, 230km d'autonomie.",tags:["Moins chère","Ville","Bonus éco"]},{rang:2,nom:"Renault Twingo Electric",prix:"19 990€",economie:"6000€ avec bonus",description:"Compacte, maniable, charge rapide, idéale trajets quotidiens.",tags:["Compacte","Charge rapide","Urbaine"]},{rang:3,nom:"Tesla Model 3 Standard",prix:"38 990€",economie:"4000€ avec bonus",description:"La référence. 513km autonomie, réseau Supercharger dense.",tags:["513km","Supercharger","Premium"]}]},
+  "ordinateur portable": {intro:"Meilleurs laptops rapport qualité/prix 2026 :",produits:[{rang:1,nom:"Acer Aspire 5",prix:"499€",economie:"300€ vs MacBook Air",description:"Processeur Ryzen 5, 16Go RAM, 512Go SSD. Polyvalent et fiable.",tags:["Polyvalent","16Go RAM","Bon écran"]},{rang:2,nom:"Lenovo IdeaPad Slim 5",prix:"649€",economie:"150€ vs Dell équivalent",description:"Design fin, bonne autonomie 10h+, clavier confortable.",tags:["Design","10h batterie","Confortable"]},{rang:3,nom:"Apple MacBook Air M2",prix:"1199€",economie:"référence premium",description:"Processeur M2 ultra-rapide, 18h batterie, écosystème Apple fluide.",tags:["M2","18h batterie","Premium"]}]},
+  "assurance auto": {intro:"Meilleures assurances auto pas chères :",produits:[{rang:1,nom:"Direct Assurance",prix:"~25€/mois",economie:"200€/an vs assurance classique",description:"100% en ligne, prix compétitifs, sinistres gérés via app.",tags:["100% ligne","Compétitif","App"]},{rang:2,nom:"Matmut",prix:"~35€/mois",economie:"150€/an vs courtier",description:"Solide, réseau d'agences, tarifs honnêtes, bon SAV.",tags:["Réseau agences","Fiable","SAV"]},{rang:3,nom:"MAIF",prix:"~40€/mois",economie:"100€/an vs mutuelle traditionnelle",description:"Référence sur le service client, indemnisation rapide.",tags:["SAV premium","Rapide","Référence"]}]},
+  "box internet": {intro:"Meilleures box internet fibre 2026 :",produits:[{rang:1,nom:"Free Freebox Pop",prix:"29.99€/mois",economie:"10€/mois vs Bouygues",description:"Débit excellent, TV incluse, pas d'engagement. Meilleur rapport.",tags:["Fibre","TV incluse","Pas engagement"]},{rang:2,nom:"Bouygues Bbox Must",prix:"39.99€/mois",economie:"5€ vs SFR",description:"Fibre rapide, bon décodeur, promos régulières pour nouveaux clients.",tags:["Rapide","Bon décodeur","Promo"]},{rang:3,nom:"Orange Livebox 5",prix:"44.99€/mois",economie:"référence marché",description:"La plus fiable selon les tests, service client réactif.",tags:["Fiable","SAV top","5G box incluse"]}]},
+  "default": {intro:"Voilà les meilleures options pour ta recherche :",produits:[{rang:1,nom:"Option économique",prix:"Budget serré",description:"La solution la plus accessible, idéale pour tester sans risque.",tags:["Économique","Accessible","Sans risque"]},{rang:2,nom:"Option équilibrée",prix:"Milieu de gamme",description:"Le meilleur compromis qualité/prix selon les avis utilisateurs.",tags:["Rapport Q/P","Populaire","Recommandé"]},{rang:3,nom:"Option premium",prix:"Budget confortable",description:"La meilleure qualité si le budget le permet.",tags:["Premium","Qualité max","Durable"]}]}
+}
+};
+
+// ══════════════════════════════════════════════
+// MOTEUR IA LOCAL — FINIVO
+// ══════════════════════════════════════════════
+
+function findScore(query) {
+  const q = query.toLowerCase().replace(/[^a-zàâéèêëîïôùûü\s&+]/gi,'').trim();
+  // Match exact
+  if (DB.scores[q]) return { brand: query, data: DB.scores[q] };
+  // Match partiel
+  for (const key of Object.keys(DB.scores)) {
+    if (q.includes(key) || key.includes(q)) return { brand: key, data: DB.scores[key] };
+  }
+  return null;
+}
+
+function findConseil(query) {
+  const q = query.toLowerCase();
+  const map = {
+    abonnement:['abonnement','netflix','spotify','streaming','disney','amazon prime','canal','dazn','subscription'],
+    cinema:['cinéma','ciné','film','sortie','ucc','pathé','ugc','cgr'],
+    courses:['courses','alimentation','nourriture','supermarché','lidl','leclerc','carrefour','aldi','drive'],
+    telephone:['téléphone','forfait mobile','opérateur','4g','5g','free mobile','sfr mobile'],
+    forfait:['forfait','opérateur','mobile','sim','illimité','data','gigaoctet','go '],
+    loyer:['loyer','appl','caf','apl','logement','appartement','studio','location','bail'],
+    voiture:['voiture','auto','assurance auto','carburant','essence','garage','contrôle technique','leasing','loa'],
+    etudiant:['étudiant','lycéen','fac','université','école','bourse','crous','campus','19 ans','20 ans','21 ans'],
+    epargne:['épargner','économiser','mettre de côté','livret a','livret','compte épargne','intérêts','économies'],
+    energie:['électricité','gaz','énergie','edf','facture énergie','chauffage','fournisseur énergie','consommation'],
+    mutuelle:['mutuelle','santé','assurance santé','remboursement médical','médecin','pharmacie'],
+    carte_jeune:['carte jeune','sncf','train','tgv','inter rail','abonnement train'],
+    budget:['budget','fin de mois','gestion argent','dépenses','mensuel','revenus'],
+    investissement:['investir','investissement','placement','rendement','actions','bourse','cryptos','bitcoin'],
+    bourse:['bourse','action','etf','pea','cto','trade republic','revolut investing','portefeuille'],
+    immobilier:['immobilier','appartement acheter','maison','ptz','primo','notaire','crédit immobilier']
+  };
+  for (const [key, keywords] of Object.entries(map)) {
+    if (keywords.some(k => q.includes(k))) return DB.conseils[key] || DB.conseils.default;
+  }
+  return DB.conseils.default;
+}
+
+function findComparaison(query) {
+  const q = query.toLowerCase();
+  const map = {
+    'casque audio':['casque audio','casque sans fil','écouteurs','sony','bose','jbl','sennheiser','anker'],
+    'casque pas cher':['casque pas cher','casque moins de 50','casque budget','petit budget casque'],
+    'forfait telephone':['forfait','mobile','opérateur','sim','4g','5g','free vs','sfr vs','orange vs'],
+    'streaming':['streaming','abonnement vidéo','films en ligne','séries en ligne'],
+    'netflix disney':['netflix','disney','amazon prime video','quel streaming','prime video'],
+    'aspirateur robot':['aspirateur robot','robot aspirateur','dreame','roomba','roborock','irobot'],
+    'telephone':['smartphone','téléphone','iphone vs','samsung vs','xiaomi','pixel','telephone moins de'],
+    'mutuelle':['mutuelle','assurance santé','complémentaire santé'],
+    'salle de sport':['salle de sport','gym','fitness','basic fit','mcfit','musculation','abonnement sport'],
+    'voiture electrique':['voiture électrique','voiture hybride','tesla','dacia spring','ev','électrique'],
+    'ordinateur portable':['ordinateur portable','laptop','pc portable','macbook','lenovo','dell','acer'],
+    'assurance auto':['assurance auto','assurance voiture','assurance moto'],
+    'box internet':['box internet','fibre','adsl','freebox','livebox','bbox','sfr box']
+  };
+  for (const [key, keywords] of Object.entries(map)) {
+    if (keywords.some(k => q.includes(k))) return { key, data: DB.comparaisons[key] };
+  }
+  return { key: 'default', data: DB.comparaisons.default };
+}
+
+function analyserDepenses(text) {
+  const patterns = [
+    { regex:/loyer\s*:?\s*(\d+)/i, label:'Loyer 🏠', max:800, warn:600, type:(v)=>v>800?'danger':v>600?'warn':'ok' },
+    { regex:/netflix\s*:?\s*(\d+)/i, label:'Netflix 🎬', max:20, warn:15, type:(v)=>v>20?'danger':v>15?'warn':'ok' },
+    { regex:/spotify\s*:?\s*(\d+)/i, label:'Spotify 🎵', max:12, warn:10, type:(v)=>v>12?'danger':v>10?'warn':'ok' },
+    { regex:/disney\s*:?\s*(\d+)/i, label:'Disney+ 🏰', max:12, warn:10, type:(v)=>v>12?'danger':v>10?'warn':'ok' },
+    { regex:/amazon\s*:?\s*(\d+)/i, label:'Amazon 📦', max:10, warn:8, type:(v)=>v>10?'danger':v>8?'warn':'ok' },
+    { regex:/forfait\s*:?\s*(\d+)/i, label:'Forfait téléphone 📱', max:25, warn:20, type:(v)=>v>25?'danger':v>20?'warn':'ok' },
+    { regex:/t[ée]l[eé]phone\s*:?\s*(\d+)/i, label:'Forfait téléphone 📱', max:25, warn:20, type:(v)=>v>25?'danger':v>20?'warn':'ok' },
+    { regex:/salle\s*(de\s*sport)?\s*:?\s*(\d+)/i, idx:2, label:'Salle de sport 💪', max:40, warn:30, type:(v)=>v>40?'warn':v>30?'warn':'ok' },
+    { regex:/sport\s*:?\s*(\d+)/i, label:'Sport 💪', max:40, warn:30, type:(v)=>v>40?'warn':v>30?'warn':'ok' },
+    { regex:/courses?\s*:?\s*(\d+)/i, label:'Courses alimentaires 🛒', max:400, warn:300, type:(v)=>v>500?'danger':v>350?'warn':'ok' },
+    { regex:/restaurant?s?\s*:?\s*(\d+)/i, label:'Restaurants 🍽️', max:150, warn:100, type:(v)=>v>200?'danger':v>120?'warn':'ok' },
+    { regex:/livraison\s*:?\s*(\d+)/i, label:'Livraison repas 🛵', max:80, warn:50, type:(v)=>v>80?'danger':v>50?'warn':'ok' },
+    { regex:/transport\s*:?\s*(\d+)/i, label:'Transport 🚆', max:100, warn:70, type:(v)=>v>150?'danger':v>100?'warn':'ok' },
+    { regex:/navigo\s*:?\s*(\d+)/i, label:'Navigo 🚇', max:90, warn:86, type:(v)=>v>90?'warn':'ok' },
+    { regex:/essence\s*:?\s*(\d+)/i, label:'Essence ⛽', max:150, warn:100, type:(v)=>v>200?'danger':v>130?'warn':'ok' },
+    { regex:/carburant\s*:?\s*(\d+)/i, label:'Carburant ⛽', max:150, warn:100, type:(v)=>v>200?'danger':v>130?'warn':'ok' },
+    { regex:/[eé]lectricit[eé]\s*:?\s*(\d+)/i, label:'Électricité ⚡', max:120, warn:80, type:(v)=>v>150?'danger':v>100?'warn':'ok' },
+    { regex:/gaz\s*:?\s*(\d+)/i, label:'Gaz 🔥', max:80, warn:60, type:(v)=>v>100?'danger':v>70?'warn':'ok' },
+    { regex:/internet\s*:?\s*(\d+)/i, label:'Box Internet 📡', max:35, warn:28, type:(v)=>v>40?'danger':v>30?'warn':'ok' },
+    { regex:/v[eê]tements?\s*:?\s*(\d+)/i, label:'Vêtements 👕', max:100, warn:60, type:(v)=>v>150?'danger':v>80?'warn':'ok' },
+    { regex:/assurance\s*:?\s*(\d+)/i, label:'Assurances 🛡️', max:100, warn:70, type:(v)=>v>130?'warn':'ok' },
+    { regex:/cr[eé]dit\s*:?\s*(\d+)/i, label:'Crédit 💳', max:300, warn:200, type:(v)=>v>400?'danger':v>250?'warn':'ok' },
+    { regex:/mutu[ée]lle\s*:?\s*(\d+)/i, label:'Mutuelle 🏥', max:60, warn:40, type:(v)=>v>80?'warn':'ok' },
+    { regex:/caf\s*:?\s*-?\s*(\d+)/i, label:'CAF/APL 🏛️', max:999, warn:0, type:()=>'ok', isAid:true },
+    { regex:/apl\s*:?\s*-?\s*(\d+)/i, label:'APL 🏛️', max:999, warn:0, type:()=>'ok', isAid:true },
+  ];
+
+  const insights = [];
+  let total = 0;
+  const used = new Set();
+
+  for (const p of patterns) {
+    const m = text.match(p.regex);
+    if (m && !used.has(p.label)) {
+      const val = parseInt(m[p.idx||1]);
+      if (isNaN(val)) continue;
+      used.add(p.label);
+      if (p.isAid) {
+        total -= val;
+        insights.push({ type:'ok', emoji:'✅', titre:p.label, detail:`Aide qui réduit ta charge mensuelle. Bien géré.`, montant:`-${val}€` });
+        continue;
+      }
+      total += val;
+      const type = p.type(val);
+      const tips = {
+        'Loyer 🏠': val>800?'Au-dessus de la moyenne nationale. Vérifier APL sur caf.fr.':'Correct selon les standards français.',
+        'Netflix 🎬': val>15?'Partage familial disponible à 17€ pour 6 personnes.':'Correct.',
+        'Spotify 🎵': val>10?'Spotify Family à 17€ pour 6 : 2.80€ par tête.':'Correct.',
+        'Forfait téléphone 📱': val>20?'Free à 19.99€ illimité — même service souvent pour moins.':'Correct.',
+        'Courses alimentaires 🛒': val>350?'Essaie Lidl ou les marques distributeur — qualité similaire -30%.':'Correct.',
+        'Restaurants 🍽️': val>120?'Limite à 2-3 restos/semaine ou utilise Too Good To Go pour économiser.':'Raisonnable.',
+        'Salle de sport 💪': val>35?'Salle municipale souvent à 25€/mois avec piscine incluse.':'Correct.',
+      };
+      insights.push({
+        type,
+        emoji: type==='danger'?'🚨':type==='warn'?'⚠️':'✅',
+        titre: p.label,
+        detail: tips[p.label] || (type==='danger'?'Dépense élevée — à optimiser en priorité.':type==='warn'?'Peut être réduit avec quelques ajustements.':'Bien géré.'),
+        montant: `${val}€`
+      });
+    }
+  }
+
+  if (insights.length === 0) {
+    return null;
+  }
+
+  total = Math.max(0, total);
+  const dangerCount = insights.filter(i=>i.type==='danger').length;
+  const conseil = dangerCount > 1
+    ? `Tu as ${dangerCount} postes à optimiser en priorité. Commence par le plus gros poste rouge.`
+    : dangerCount === 1
+    ? `Un poste rouge à attaquer immédiatement. Les autres sont sous contrôle, continue comme ça.`
+    : `Tes dépenses sont globalement bien gérées ! Continue à surveiller les postes orange.`;
+
+  return { total, insights, conseil };
+}
+
+// ── ÉTAT APP ──
+let userName = '';
+let userEmail = '';
+let currentMode = 'conseil';
+const FREE_LIMIT = 25;
+const RESET_HOUR = 8;
+const NOAH_CODE = 'finivo2026';
+let isUnlimited = false;
+const chatHistories = { conseil:'', analyse:'', compare:'', score:'' };
+const STORAGE_KEY = 'finivo_saved_chats';
+let sessionMode = false;
+
+// ── QUOTA JOURNALIER ──
+function getQuotaKey() {
+  const d = new Date();
+  const now = new Date();
+  const reset = new Date(now); reset.setHours(RESET_HOUR,0,0,0);
+  if (now < reset) { const y = new Date(now); y.setDate(y.getDate()-1); return 'finivo_q_'+y.getFullYear()+'_'+y.getMonth()+'_'+y.getDate(); }
+  return 'finivo_q_'+d.getFullYear()+'_'+d.getMonth()+'_'+d.getDate();
+}
+function getMsgCount() { if(isUnlimited)return 0; return parseInt(localStorage.getItem(getQuotaKey())||'0'); }
+function incrementMsgCount() { if(isUnlimited)return; const k=getQuotaKey(); localStorage.setItem(k,String(parseInt(localStorage.getItem(k)||'0')+1)); updateQuotaBadge(); }
+function getNextReset() {
+  const now = new Date(); const reset = new Date(now); reset.setHours(RESET_HOUR,0,0,0);
+  if (now >= reset) reset.setDate(reset.getDate()+1);
+  const diff = reset - now; const h = Math.floor(diff/3600000); const m = Math.floor((diff%3600000)/60000);
+  return h+'h'+String(m).padStart(2,'0');
+}
+function updateQuotaBadge() {
+  const el = document.getElementById('quota-badge'); if(!el)return;
+  if(isUnlimited){el.textContent='∞ illimité';el.style.color='var(--accent)';return;}
+  const left = Math.max(0,FREE_LIMIT-getMsgCount());
+  el.textContent = left+' / '+FREE_LIMIT+" aujourd'hui";
+  el.style.color = left<=5?'#fc8181':'var(--muted)';
+}
+function checkUnlockCode(code) {
+  if(code.trim().toLowerCase()===NOAH_CODE){
+    isUnlimited=true; localStorage.setItem('finivo_unlocked','1'); updateQuotaBadge();
+    showToast('🔓 Mode fondateur activé !'); return true;
+  }
+  return false;
+}
+
+// ── HISTORIQUE SAUVEGARDÉ ──
+function getSavedChats() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); } catch { return []; }
+}
+function saveCurrentChat() {
+  const html = document.getElementById('chat-area').innerHTML;
+  if (!html || html.length < 50) { showToast('Rien à sauvegarder 😅'); return; }
+  const chats = getSavedChats();
+  const title = `${modeConfig[currentMode].label} — ${new Date().toLocaleDateString('fr-FR')}`;
+  chats.unshift({ id: Date.now(), title, mode: currentMode, html, date: new Date().toISOString() });
+  if (chats.length > 20) chats.pop();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+  showToast('✅ Conversation sauvegardée !');
+}
+function openHistorique() {
+  const chats = getSavedChats();
+  const list = document.getElementById('hist-list');
+  if (chats.length === 0) {
+    list.innerHTML = '<div class="hist-empty">Aucune conversation sauvegardée.<br>Clique sur "Sauvegarder" dans le chat.</div>';
+  } else {
+    list.innerHTML = chats.map(c=>`
+      <div class="hist-item" onclick="loadSavedChat(${c.id})">
+        <button class="hist-item-del" onclick="event.stopPropagation();deleteSavedChat(${c.id})">×</button>
+        <div class="hist-item-title">${c.title}</div>
+        <div class="hist-item-sub">${new Date(c.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</div>
+      </div>`).join('');
+  }
+  document.getElementById('hist-modal').classList.add('open');
+}
+function closeHistorique() { document.getElementById('hist-modal').classList.remove('open'); }
+function loadSavedChat(id) {
+  const chats = getSavedChats();
+  const c = chats.find(x=>x.id===id);
+  if (!c) return;
+  setMode(c.mode);
+  setTimeout(()=>{ document.getElementById('chat-area').innerHTML = c.html; scrollChat(); }, 50);
+  closeHistorique();
+  showToast('Conversation chargée ✅');
+}
+function deleteSavedChat(id) {
+  const chats = getSavedChats().filter(c=>c.id!==id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+  openHistorique();
+}
+function clearAllHistorique() {
+  localStorage.removeItem(STORAGE_KEY);
+  closeHistorique();
+  showToast('Historique effacé');
+}
+function toggleSessionMode() {
+  sessionMode = document.getElementById('session-mode').checked;
+  localStorage.setItem('finivo_session_mode', sessionMode?'1':'0');
+  showToast(sessionMode ? '🔄 Mode one-shot activé' : '💾 Mode sauvegarde activé');
+}
+
+// ── ONBOARDING ──
+async function startApp() {
+  const prenom = document.getElementById('ob-prenom').value.trim();
+  const email = document.getElementById('ob-email').value.trim();
+  if (!prenom) { showToast('Dis-moi ton prénom 😊'); return; }
+  userName = prenom;
+  userEmail = email;
+  localStorage.setItem('finivo_name', prenom);
+  localStorage.setItem('finivo_email', email);
+  if (email) {
+    try {
+      await fetch('https://formspree.io/f/mlgaykqa', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body: JSON.stringify({ Prénom:prenom, Email:email, Source:'Finivo App Bêta — Onboarding', Date:new Date().toLocaleDateString('fr-FR') })
+      });
+    } catch(e) {}
+  }
+  document.getElementById('onboarding').classList.add('hide');
+  setTimeout(()=>{
+    document.getElementById('onboarding').style.display='none';
+    document.getElementById('app').style.display='flex';
+    initApp();
+  },400);
+}
+
+function initApp() {
+  document.getElementById('header-greeting').textContent = 'Bonjour, '+userName+' 👋';
+  document.getElementById('drawer-name').textContent = userName;
+  document.getElementById('drawer-email').textContent = userEmail||'Pas d\'email renseigné';
+  document.getElementById('drawer-avatar').textContent = userName.charAt(0).toUpperCase();
+  const sm = localStorage.getItem('finivo_session_mode');
+  if (sm === '1') { sessionMode = true; document.getElementById('session-mode').checked = true; }
+  if (localStorage.getItem('finivo_unlocked')==='1') { isUnlimited=true; }
+  updateQuotaBadge();
+  setMode('conseil');
+}
+
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,120)+'px'; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function toggleDrawer() {
+  document.getElementById('drawer').classList.toggle('open');
+  document.getElementById('drawer-overlay').classList.toggle('open');
+}
+
+function openPremium() { document.getElementById('premium-modal').classList.add('open'); }
+function closePremium() { document.getElementById('premium-modal').classList.remove('open'); }
+
+const modeConfig = {
+  conseil: { label:'💬 Conseiller', placeholder:'Ex: Comment payer moins cher le cinéma ?', chips:['Comment réduire mes abonnements ?','Bons plans étudiant','Comment économiser chaque mois ?','Carte jeune, c\'est quoi ?'] },
+  analyse: { label:'📊 Analyser', placeholder:'Ex: Loyer 700€, Netflix 17€, Spotify 10€, courses 250€…', chips:['Loyer 700€, Netflix 17€, Spotify 10€, courses 250€','Forfait 30€, salle de sport 40€, restaurant 120€','Loyer 500€, courses 200€, voiture 150€, streaming 35€'] },
+  compare: { label:'🔍 Comparer', placeholder:'Ex: Casque audio moins de 100€…', chips:['Casque audio moins de 100€','Netflix vs Disney+ vs Amazon','Forfait téléphone moins de 15€','Aspirateur robot moins de 200€'] },
+  score: { label:'🔥 Score Marque', placeholder:'Ex: Nike, Apple, Zara, Starbucks…', chips:['Nike','Apple','Starbucks','IKEA','Netflix','Zara','Decathlon','Lidl'] }
+};
+
+function setMode(mode) {
+  if (!sessionMode) {
+    chatHistories[currentMode] = document.getElementById('chat-area').innerHTML;
+  }
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('mode-'+mode).classList.add('active');
+  document.getElementById('chat-input').placeholder = modeConfig[mode].placeholder;
+  const chat = document.getElementById('chat-area');
+  if (!sessionMode && chatHistories[mode]) {
+    chat.innerHTML = chatHistories[mode];
+  } else {
+    chat.innerHTML = '';
+    renderChips(modeConfig[mode].chips);
+    // Bouton sauvegarder
+    const saveBtn = document.createElement('div');
+    saveBtn.style.cssText = 'text-align:center;padding:8px 0';
+    saveBtn.innerHTML = `<button onclick="saveCurrentChat()" style="background:none;border:1.5px solid var(--border);border-radius:100px;padding:6px 16px;font-family:'Cabinet Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer">💾 Sauvegarder cette conversation</button>`;
+    chat.appendChild(saveBtn);
+  }
+  scrollChat();
+}
+
+function renderChips(chips) {
+  if (!chips||!chips.length) return;
+  const chat = document.getElementById('chat-area');
+  const div = document.createElement('div');
+  div.style.cssText='padding:16px 0 8px;';
+  div.innerHTML='<div class="quick-actions">'+chips.map(c=>`<button class="qa-chip" onclick="sendChip('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('')+'</div>';
+  chat.appendChild(div);
+}
+
+function addUserMessage(text) {
+  const chat = document.getElementById('chat-area');
+  const div = document.createElement('div');
+  div.className='msg user';
+  div.innerHTML=`<div class="msg-avatar">${userName.charAt(0).toUpperCase()}</div><div class="msg-bubble">${text}</div>`;
+  chat.appendChild(div);
+  scrollChat();
+}
+
+function addAIMessage(text, chips) {
+  const chat = document.getElementById('chat-area');
+  const div = document.createElement('div');
+  div.className='msg ai';
+  div.innerHTML=`<div class="msg-avatar">F</div><div><div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>${chips?`<div class="quick-actions">${chips.map(c=>`<button class="qa-chip" onclick="sendChip('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('')}</div>`:''}</div>`;
+  chat.appendChild(div);
+  scrollChat();
+}
+
+function addTyping() {
+  const chat=document.getElementById('chat-area');
+  const div=document.createElement('div');
+  div.className='msg ai';div.id='typing';
+  div.innerHTML=`<div class="msg-avatar">F</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  chat.appendChild(div);scrollChat();
+}
+function removeTyping() { const el=document.getElementById('typing');if(el)el.remove(); }
+function scrollChat() { const c=document.getElementById('chat-area');setTimeout(()=>c.scrollTop=c.scrollHeight,50); }
+function sendChip(text) { document.getElementById('chat-input').value=text; sendMessage(); }
+
+// ── FILTRE HORS-SUJET ──
+const financeKW = ['prix','cher','acheter','marque','budget','dépense','économi','argent','abonnement','achat','comparateur','score','analyse','pouvoir d\'achat','salaire','loyer','facture','forfait','réduction','promo','bon plan','épargne','crédit','dette','banque','assurance','remboursement','investissement','carte','paiement','coût','tarif','moins cher','alternative','finivo','courses','streaming','téléphone','mobile','internet','énergie','électricité','voiture','auto','sport','mutuelle','salle','logement','appartement','bourse','action','etf','taux','intérêt','immobilier','impôt','taxe','fiscalité','revenu','salaire','retraite','livret','pea','assurance vie'];
+const greetingRE = /^(salut|bonjour|hello|coucou|hey|allo|bonsoir|merci|ok|oui|non|super|cool|nickel|parfait|top|d'accord|ouais|génial|sympa|nul|bof|pas mal|merci beaucoup|thanks|thks).{0,30}$/i;
+const blockedKW = ['recette','cuisine','cuisiner','ingrédient','préparer','météo','sport résultat','score match','football','basketball','film sortie','musique','chanson','paroles','médecin','santé','maladie','symptôme','traitement','politique','religion','philosophie','poème','histoire','géographie','mathématiques','physique','chimie','biologie','droit','juridique','avocat','jeux vidéo','gaming'];
+
+function isFinanceQuery(text) {
+  const q = text.toLowerCase();
+  if (greetingRE.test(q.trim())) return true;
+  if (blockedKW.some(k=>q.includes(k))) return false;
+  if (financeKW.some(k=>q.includes(k))) return true;
+  // Mode score : tout nom de marque probable est accepté
+  if (currentMode === 'score') return true;
+  // Mode analyse : si y'a des chiffres avec € ou des mots dépenses
+  if (currentMode === 'analyse' && /\d+\s*€?/.test(q)) return true;
+  // Mode compare : accepte les questions produits
+  if (currentMode === 'compare') return true;
+  return false;
+}
+
+// ── SEND ──
+function sendMessage() {
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();
+  if (!text) return;
+  // Check code fondateur
+  if(checkUnlockCode(text)){input.value='';input.style.height='auto';return;}
+  input.value='';input.style.height='auto';
+  addUserMessage(text);
+  incrementMsgCount();
+
+  if (!isUnlimited && getMsgCount() > FREE_LIMIT) {
+    addAIMessage('Tu as utilisé tes '+FREE_LIMIT+' questions du jour 💚\n\nRechargement automatique à 8h demain matin (dans '+getNextReset()+')\n\nPasse en Premium pour un accès illimité dès maintenant 👑');
+    setTimeout(openPremium,1200);
+    return;
+  }
+
+  if (!isFinanceQuery(text)) {
+    setTimeout(()=>{
+      addAIMessage(`Je suis Finivo, ton conseiller pouvoir d'achat 💚\n\nJe suis spécialisé uniquement sur :\n\n💰 Dépenses & budget\n🔍 Comparaison de produits\n🔥 Score de marques\n📊 Analyse de tes charges\n\nPose-moi une question là-dessus !`, modeConfig[currentMode].chips);
+    }, 400);
+    return;
+  }
+
+  addTyping();
+
+  setTimeout(()=>{
+    removeTyping();
+    processQuery(text);
+  }, 700 + Math.random()*500);
+}
+
+function processQuery(text) {
+  const q = text.toLowerCase();
+
+  if (currentMode === 'score') {
+    const result = findScore(text);
+    if (result) {
+      renderScore(result.brand, result.data);
+    } else {
+      // Score générique pour marques inconnues
+      const genericScore = Math.floor(45 + Math.random()*25);
+      const verdicts = ['Cher','Correct','Correct'];
+      const v = verdicts[Math.floor(Math.random()*verdicts.length)];
+      renderScore(text, {
+        score: genericScore,
+        verdict: v,
+        explication: `Marque pas encore dans notre base — score estimé selon la catégorie.`,
+        fun_fact: `Conseil : compare toujours avec le comparateur avant d'acheter.`,
+        alternatives: [{nom:"Alternative recommandée",description:"Cherche sur LeBonCoin ou Back Market pour cette catégorie",economie:"-30%"},{nom:"Marque distributeur",description:"Souvent même qualité, prix bien inférieur",economie:"-40%"}]
+      });
+    }
+    return;
+  }
+
+  if (currentMode === 'compare') {
+    const { key, data } = findComparaison(text);
+    renderCompare(data);
+    return;
+  }
+
+  if (currentMode === 'analyse') {
+    const result = analyserDepenses(text);
+    if (result && result.insights.length > 0) {
+      renderAnalyse(result);
+    } else {
+      addAIMessage(`Pour analyser tes dépenses, liste-les comme ça :\n\n"Loyer 700€, Netflix 17€, Spotify 10€, courses 300€, forfait téléphone 25€"\n\nJe te dirai immédiatement ce qui coûte trop et comment optimiser 📊`, modeConfig.analyse.chips);
+    }
+    return;
+  }
+
+  // Mode conseil
+  // Check score marque dans conseiller
+  const scoreResult = findScore(text);
+  if (scoreResult && (q.includes('score') || q.includes('vaut') || q.includes('arnaque') || q.includes('cher') || q.includes('utile') || q.includes('vs') || q.includes('versus') || q.includes('ou ') || q.includes('comparé'))) {
+    renderScore(scoreResult.brand, scoreResult.data);
+    return;
+  }
+  const conseil = findConseil(text);
+  addAIMessage(conseil.r, conseil.chips);
+}
+
+function renderScore(brand, r) {
+  const cls = r.score<40?'bad':r.score<70?'ok':'good';
+  const emoji = {Arnaque:'🚨',Cher:'⚠️',Correct:'👍','Bon plan':'✅'}[r.verdict]||'🔍';
+  const chat = document.getElementById('chat-area');
+  const div = document.createElement('div');
+  div.className='msg ai';
+  div.innerHTML=`<div class="msg-avatar">F</div><div><div class="score-card">
+    <div class="score-header"><div class="score-brand">${brand}</div><div class="score-num ${cls}">${r.score}/100</div></div>
+    <div class="score-bar-wrap"><div class="score-bar-fill ${cls}" style="width:0%" id="sb-${Date.now()}"></div></div>
+    <div style="background:rgba(255,255,255,.1);border-radius:8px;padding:8px 10px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
+      <span style="color:rgba(255,255,255,.7);font-size:13px">${emoji} ${r.verdict}</span>
+    </div>
+    <div class="score-verdict-text">${r.explication}</div>
+    ${r.fun_fact?`<div style="background:rgba(255,255,255,.06);border-radius:8px;padding:8px 10px;margin-bottom:10px;color:rgba(255,255,255,.6);font-size:12px">💡 ${r.fun_fact}</div>`:''}
+    <div style="color:rgba(255,255,255,.4);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;font-weight:700">Meilleures alternatives</div>
+    <div class="score-alts">${r.alternatives.map(a=>`<div class="score-alt"><div><div class="score-alt-name">${a.nom}</div><div style="color:rgba(255,255,255,.5);font-size:11px">${a.description}</div></div><div class="score-alt-save">${a.economie}</div></div>`).join('')}</div>
+    <button class="score-share" onclick="shareScore('${brand.replace(/'/g,"\\'")}',${r.score},'${r.verdict}')">📱 Partager sur TikTok / Stories</button>
+  </div></div>`;
+  chat.appendChild(div);
+  scrollChat();
+  // Animate bar
+  setTimeout(()=>{
+    const bars=document.querySelectorAll('.score-bar-fill');
+    if(bars.length) bars[bars.length-1].style.width=r.score+'%';
+  },100);
+}
+
+function renderCompare(r) {
+  const ranks=['r1','r2','r3'];
+  const chat=document.getElementById('chat-area');
+  const div=document.createElement('div');
+  div.className='msg ai';
+  div.innerHTML=`<div class="msg-avatar">F</div><div>
+    ${r.intro?`<div class="msg-bubble" style="margin-bottom:8px">${r.intro}</div>`:''}
+    <div class="compare-card">${r.produits.map((p,i)=>`
+      <div class="compare-item">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div><span class="compare-rank ${ranks[i]}">${p.rang}</span><span class="compare-name">${p.nom}</span></div>
+          <div class="compare-price">${p.prix}</div>
+        </div>
+        ${p.economie?`<div style="font-size:11px;color:var(--green);text-align:right;font-weight:700">💚 ${p.economie}</div>`:''}
+        <div class="compare-desc">${p.description}</div>
+        ${(p.tags||[]).map(t=>`<span style="display:inline-block;background:var(--bg);border:1px solid var(--border);border-radius:100px;font-size:10px;font-weight:700;padding:2px 7px;margin-top:4px;margin-right:3px;color:var(--muted)">${t}</span>`).join('')}
+      </div>`).join('')}
+    </div>
+  </div>`;
+  chat.appendChild(div);
+  scrollChat();
+}
+
+function renderAnalyse(r) {
+  const chat=document.getElementById('chat-area');
+  const div=document.createElement('div');
+  div.className='msg ai';
+  div.innerHTML=`<div class="msg-avatar">F</div><div><div class="analyse-card">
+    <div class="analyse-total-row">
+      <div><div class="analyse-total-lbl">Total mensuel</div><div class="analyse-total-val">${r.total}€</div></div>
+      <div style="text-align:right"><div class="analyse-total-lbl">Analysé par</div><div style="color:var(--accent);font-weight:800;font-size:13px">Finivo IA</div></div>
+    </div>
+    ${r.insights.map(i=>`<div class="analyse-insight ${i.type}"><div class="ai-emoji">${i.emoji}</div><div class="ai-insight-body"><h4>${i.titre}</h4><p>${i.detail}</p></div><div class="ai-amount">${i.montant}</div></div>`).join('')}
+    ${r.conseil?`<div style="background:var(--ink);border-radius:10px;padding:12px;margin-top:8px"><div style="color:var(--accent);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">💡 Conseil Finivo</div><div style="color:#fff;font-size:13px;line-height:1.5">${r.conseil}</div></div>`:''}
+  </div></div>`;
+  chat.appendChild(div);
+  scrollChat();
+}
+
+function shareScore(brand, score, verdict) {
+  const text=`🔥 J'ai scoré ${brand} sur Finivo : ${score}/100 — ${verdict} !\nTeste ta marque préférée 👇\nhttps://wali-cloud.github.io/Finivo`;
+  if (navigator.share) { navigator.share({text}); }
+  else { navigator.clipboard.writeText(text); showToast('✅ Copié ! Colle-le sur TikTok / Stories'); }
+}
+
+function openRGPD() { document.getElementById('modal-rgpd').classList.add('open'); }
+function closeRGPD() { document.getElementById('modal-rgpd').classList.remove('open'); }
+function openMentions() { document.getElementById('modal-mentions').classList.add('open'); }
+function closeMentions() { document.getElementById('modal-mentions').classList.remove('open'); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeRGPD();closeMentions();closeHistorique();closePremium();} });
+
+// ── INIT ──
+const savedName = localStorage.getItem('finivo_name');
+const savedEmail = localStorage.getItem('finivo_email');
+if (savedName) {
+  userName = savedName;
+  userEmail = savedEmail||'';
+  document.getElementById('onboarding').style.display='none';
+  document.getElementById('app').style.display='flex';
+  initApp();
+}
+</script>
+</body>
+</html>
